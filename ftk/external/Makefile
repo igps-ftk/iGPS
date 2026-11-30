@@ -1,6 +1,6 @@
 include ../compiler.config
 
-DIRS	= gamit_globk nr TDEFNODE.source.20230718 gic3dv visr
+DIRS	= gamit_globk nr TDEFNODE.source.20230718 gic3dv visr PSGRN-PSCMP_2020-main
  
 LIB	= 
 

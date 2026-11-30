@@ -75,7 +75,15 @@ for i = 1:ncrp
     end
     
     is0(i) = sign(y1_values(i));
+    %It assigns a binary state (positive or negative) to an observation point based on 
+    %  its distance ($y_1$) from the fault trace.This allows the program to recognize 
+    %  that two points physically close to each other might have a huge jump in velocity 
+    %  because they sit on opposite sides of a creeping fault.
     
+% The code ensures that the fault strike angles (ang1, ang2) are ordered consistently. 
+%   This is necessary to define a "left side" and a "right side" of the fault regardless 
+%   of how the coordinates were digitized. This prevents the "jump" from being calculated 
+%   in the wrong direction (e.g., swapping subsidence for uplift).
     % Order angles consistently
     if ang2(i) > ang1(i)
         crp_strk1(i) = ang1(i);
@@ -139,9 +147,9 @@ for itau_idx = 1:length(tau_values)
             % Calculate y1 for station relative to creep fault
             dx_crp = alon(j) - lon(i);
             dy_crp = alat(j) - lat(i);
-            y1_station = -1.0 * (dy_crp * dcs(j) - dx_crp * dsn(j));
+            y1_station = -1.0 * (dy_crp * dcs(j) - dx_crp * dsn(j)); %It uses a rotation matrix logic -(dy * cos - dx * sin) to project the station's location into the fault's local coordinate system.
             
-            if y1_station == 0.0
+            if y1_station == 0.0 %tells the program if the station is on the "left" (+1) or "right" (-1) side of the fault
                 is1 = 0;
             else
                 is1 = sign(y1_station);
@@ -149,6 +157,10 @@ for itau_idx = 1:length(tau_values)
             
             % Check if station should be skipped
             if is1 ~= is0(j) && ang_s1_temp >= crp_strk1(j) && ang_s1_temp <= crp_strk2(j)
+              %is0(j) (calculated in your previous code snippet) is the side where the estimation point (the target) is located
+              %is1 is the side where the candidate station is located.
+              % it checks if the station falls within the longitudinal extent of the fault segment using ang_s1_temp (the azimuth/angle relative to the fault)
+              %If the station is on the opposite side AND its angle falls between the fault’s start and end strikes (crp_strk1 to crp_strk2), then the station is blocked by the fault.
                 skip_station = true;
                 break;
             end
@@ -176,7 +188,8 @@ for itau_idx = 1:length(tau_values)
     azimin = min(azi);
     dazim1 = azimax - azimin;
     
-    if dazim1 <= 180.0
+    if dazim1 <= 150.0
+%     if dazim1 <= 180.0
         indxx = 2;
         continue;
     end
@@ -187,7 +200,8 @@ for itau_idx = 1:length(tau_values)
     azimin = min(azi);
     dazim2 = azimax - azimin;
     
-    if dazim2 <= 180.0
+    if dazim2 <= 150.0
+%     if dazim2 <= 180.0
         indxx = 2;
         continue;
     end
@@ -211,8 +225,8 @@ for itau_idx = 1:length(tau_values)
             dazi_positive = dazi_all(dazi_all > 0.0);
             dazi_negative = dazi_all(dazi_all < 0.0);
             
-            daz1 = min([dazi_positive; 180.0]);
-            daz2 = max([dazi_negative; -180.0]);
+            daz1 = min([dazi_positive 180.0]);
+            daz2 = max([dazi_negative -180.0]);
             
             wght(i) = (0.5 * (daz1 - daz2) + azi_avrg) * nslct / azi_tot;
         end

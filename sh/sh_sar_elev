@@ -114,6 +114,7 @@ echo "proj_ra2ll.csh $file_trans $file_unwrap ${tfile_unwrap_ll}.grd 800" | sh
 #exit
 
 echo "convert grid to ascii ll (longitude, latitude)"
+echo "gmt grd2xyz ${tfile_unwrap_ll}.grd | awk '{print $1,$2}' > ${tfile_unwrap_ll}.llde"
 gmt grd2xyz ${tfile_unwrap_ll}.grd | awk '{print $1,$2}' > ${tfile_unwrap_ll}.llde
 
 #calculate incidence angles
@@ -133,12 +134,14 @@ echo "surface -R${tfile_unwrap_ll}.grd _tmp_elev_ll.xyz -G_tmp_elev_ll.grd"
 surface -R${tfile_unwrap_ll}.grd _tmp_elev_ll.xyz -G_tmp_elev_ll.grd
 
 echo "transform elevation grid from wgs-84 to local radar coordinates"
-echo "proj_ll2ra.csh $file_trans _tmp_elev_ll.grd _tmp_elev_ra.grd"
-echo "proj_ll2ra.csh $file_trans _tmp_elev_ll.grd _tmp_elev_ra.grd" | sh
+echo "proj_ll2ra_full.csh $file_trans _tmp_elev_ll.grd _tmp_elev_ra.grd $file_unwrap"
+echo "proj_ll2ra_full.csh $file_trans _tmp_elev_ll.grd _tmp_elev_ra.grd $file_unwrap" | sh
 
-echo "cut elevation in radar coordinates to unwrapped phase"
-echo "grdsample -R${file_unwrap} _tmp_elev_ra.grd -Gelev_ra.grd"
-echo "grdsample -R${file_unwrap} _tmp_elev_ra.grd -Gelev_ra.grd" | sh
+#echo "cut elevation in radar coordinates to unwrapped phase"
+#echo "grdsample -R${file_unwrap} _tmp_elev_ra.grd -Gelev_ra.grd"
+#echo "grdsample -R${file_unwrap} _tmp_elev_ra.grd -Gelev_ra.grd" | sh
+
+\mv -f _tmp_elev_ra.grd elev_ra.grd
 
 grdinfo -C elev_ra.grd
 grdinfo -C $file_unwrap

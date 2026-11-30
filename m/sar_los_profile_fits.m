@@ -197,17 +197,20 @@ nsimu=5000; %number of simulations
 paths={'D:\gsar\gic3dv\xsh\profiles\p.fa_xsh_b_chuandian'};
 paths={'Z:\g11j\D\gsar\gic3dv\xsh\profiles\p.fa_xsh_b_aba'};
 paths={'Z:\g11j\D\gsar\gic3dv\xsh\profiles\p.fa_xsh_b'};
-ptn='0';
+paths={'Z:\g11j\D\gsar\gic3dv\xsh\profiles\p.fa_xsh_b_20251128_crp_aba'};
+paths={'D:\gsar\gic3dv\xsh\asc_des.diao_wang_crp\gic3dv.sichuan.test\out.01\p.fa_xsh_b_perp_toLitang'};
+ptn='007';
 % dmin=-200;
 % dmax=200;
-dmin=-1000;
-dmax=60;
+dmin=-300;
+dmax=-20;
 vi=7;
 %vi=14;
 nsimu=50000;
-ld_max=55;
+ld_init=10;
+ld_max=60;
 % cmt='parallel_farLock';
-cmt='parallel_farLock';
+cmt='parallel_farLock_ld50_xr50';
 % 
 % paths={'Z:\g11j\D\gsar\gic3dv\atf.d019\asc_des\profiles\p.fa_kunlun_jss_revised2'};
 % ptn='001';
@@ -340,10 +343,10 @@ npath=size(paths,1);
 % fts_max=300;
 % fts_min=180;
 % fts_max=220;
-% fts_min=-150;
+fts_min=-180;
 % fts_min=-100;
 % fts_max=100;
-% fts_max=-50;
+fts_max=-100;
 % fts_max=-10;
 % fts_min=-55;
 % fts_max=55;
@@ -353,8 +356,8 @@ npath=size(paths,1);
 % fts_max=15;
 % fts_min=-10;
 % % fts_max=10;
-fts_min=-3;
-fts_max=3;
+% fts_min=-3;
+% fts_max=3;
 is_show_fig='on';
 %is_show_fig='off';
 
@@ -483,7 +486,7 @@ for ii=1:npath
         
         params = {
 
-            {'\itS', 4, -20, 20}
+            {'\itS', -10, -20, 20}
                   {'\itD', ld_init, ld_min, ld_max}
 %             {'\itD', 5, .1, 10}
             %       {'\itD', 10, .1, 25}
@@ -527,7 +530,7 @@ for ii=1:npath
                 ssfun    = @(param,data) sum((data.ydata-fun_2d_screw_dislocation_trend(data.xdata,param)).^2);
         end
         
-        [tmin,ssmin]=fminsearch(ssfun,[3;4;0;(ymin+ymax)/2;.01],[],data);
+        [tmin,ssmin]=fminsearch(ssfun,[-9;10;0;(ymin+ymax)/2;.001],[],data);
         n = length(data.xdata);
         p =  size(params,1);
         mse = ssmin/(n-p); % estimate for the error variance         
@@ -538,17 +541,21 @@ for ii=1:npath
         model.N0  = 4;                 % prior a        
         options.nsimu = nsimu;
         options.updatesigma = 1;
-%         options.method  = 'dram';
+        options.method  = 'dram';
 % options.nsimu   = 10000;
-% options.qcov    = eye(npar)*1.5; % [initial] proposal covariaance
+options.qcov    = eye(npar)*1.5; % [initial] proposal covariaance
 
 %         options.qcov     = eye(npar)/npar*2.4^2.;
 % options.qcov     = eye(npar)*.001;
 %         options.qcov     = eye(npar)/npar*2.4^2.;
+
+        options.adaptint = 200;
+        options.burnin_scale = 30;
+        
         options.verbosity = 1;
         options.waitbar = 1;
         %   options.MaxFunEvals = 10000;
-        options.nsimu   = 1000;
+        options.nsimu   = options.burnin_scale*.01*nsimu;
 %         options.nsimu   = nsimu;
         [res,chain,s2chain] = mcmcrun(model,data,params,options);
         options.nsimu   = nsimu;
@@ -572,19 +579,59 @@ for ii=1:npath
             legend('posterior','prior');
         end
         %
-        
-        out_params=mean(chain);
-        out_stat=chainstats(chain,res);
-                out_stds=out_stat(:,2);
-        alpha=0.05; % 95% confidence level
-        for pi=1:size(out_params,2)
-          lower_bounds(pi)=norminv(alpha/2,out_params(pi), out_stds(pi));
-          upper_bounds(pi)=norminv(1-alpha/2,out_params(pi), out_stds(pi));
-        end
-%         lower_bounds
-%         out_params
-%         upper_bounds
-        out_sigs=out_params-lower_bounds;
+            chain_old=chain;
+    burnIn = res.nsimu*options.burnin_scale*1d-2; % Remove the first 30% samples
+    chain = chain(burnIn+1:end, :);
+    
+    
+    out_params=mean(chain);
+    
+    %-% Estimate uncertainty (1). standard deviation
+    out_stat=chainstats(chain,res)
+    %Function chainstats calculates mean ans std from the chain and estimates
+    % the Monte Carlo error of the estimates. Number tau is the integrated
+    % autocorrelation time and geweke is a simple test for a null hypothesis
+    % that the chain has converged.
+    out_stds=out_stat(:,2);
+    
+     
+    %-% Estimate uncertainty (3). Quantile Method (Recommended; does not require a normal distribution)
+    % This is the most robust method because it does not assume that your parameter distribution is symmetrical.
+    % The 1-sigma error corresponds to the central 68.3% area, which represents the range from
+    % the 15.85th to the 84.15th percentiles.
+    %   Calculate Median and 1-sigma Quantiles (15.85% and 84.15%)
+    % '1' specifies we want to calculate down the columns
+    medians = median(chain, 1);
+    bounds = quantile(chain, [0.1585, 0.8415], 1); %1-sigma
+    %     bounds = quantile(chain, [0.0228, 0.9772], 1);        %2-sigma
+    %  Display Results in a Table
+    paramNames = {'Param 1', 'Param 2', 'Param 3', 'Param 4'};
+    fprintf('\n--- MCMC 1-Sigma Parameter Estimates ---\n');
+    for i = 1:4
+      lower_err = medians(i) - bounds(1,i);
+      upper_err = bounds(2,i) - medians(i);
+      fprintf('%s: %.4f (+%.4f / -%.4f)\n', ...
+        paramNames{i}, medians(i), upper_err, lower_err);
+    end
+    %
+    % Or,
+    % For 1-sigma (68.3% confidence)
+    alpha_1sig = 0.3173;
+    lower_bounds = quantile(chain, alpha_1sig/2);     % 0.15865
+    upper_bounds = quantile(chain, 1 - alpha_1sig/2); % 0.84135
+    % For 2-sigma (95% confidence)
+    alpha_95 = 0.05;
+    lower_95 = quantile(chain, alpha_95/2);           % 0.025
+    upper_95 = quantile(chain, 1 - alpha_95/2);       % 0.975
+    %
+    out_sigs = (upper_bounds - lower_bounds) / 2; % assume the error is symmetric.
+    %   note: in MCMC, the upper error is often different from the lower error.
+    %
+    neg_err = out_params - lower_bounds;
+    pos_err = upper_bounds - out_params;
+    
+    
+    
         
           xo = linspace(-300,300)';
 %         xo=x1';

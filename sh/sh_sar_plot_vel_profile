@@ -875,9 +875,18 @@ eob
     fi
     #exit
     #
-    grep ' PSXY_PROFILE ' $file | awk '{print $3,$4}'> .tmp
-    gmt psxy -R -J -O .tmp -W2p,yellow,- -K -A  >> $ofile
-    gmt psxy -R -J -O .tmp -St.3c -W1.5p,navy -Gwhite -K >> $ofile
+    grep ' PSXY_PROFILE ' $file | awk '{print $3,$4}'> .tmp.pf
+    #gmt psxy -R -J -O .tmp.pf -W2p,yellow,- -K -A >> $ofile  
+    gmt psxy -R -J -O .tmp.pf -W2p,yellow,- -K   >> $ofile  
+    #By default, geographic line segments are drawn as great circle arcs by resampling
+    # coarse input data along such arcs. To disable this sampling and draw them as
+    # straight lines, use the -A flag.
+    #** -A sometimes not works if X locations of line vertices are all outside map range, e.g.:
+    #      xmin              xmax
+    # *p1    |                 | 
+    #        |                 |     *p2
+    
+    gmt psxy -R -J -O .tmp.pf -St.3c -W1.5p,navy -Gwhite -K >> $ofile
     grep "^ " $file |awk '{print $9,$10,$4}' > .tmp
     \cp -f .tmp .tmp1
     gmt psxy -R -J ${Symb}  -Cdist.cpt  .tmp -O -K >> $ofile

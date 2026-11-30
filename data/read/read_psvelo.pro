@@ -15,6 +15,7 @@ PRO READ_PSVELO, file,   $
   IF N_ELEMENTS(commenter) EQ 0 THEN commenter=''
   
   lines=read_txt(file)
+  ;stop
   
   IF commenter NE '' THEN BEGIN
   

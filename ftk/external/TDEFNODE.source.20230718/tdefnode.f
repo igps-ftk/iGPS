@@ -220,8 +220,9 @@ c* commons for CRUST2 rigidity
       common /crust2/ CNkey, CNtype, CNelev
       
 c* commons for kml
-      character*80 kmlhdr
-      common /kml1/ kmlhdr
+      character*800 kmlhdr
+      character*256  defnode_path
+      common /kml1/ kmlhdr,defnode_path
 
 c* keep track of open file unit numbers      
       logical fileopen
@@ -2229,7 +2230,9 @@ c*****************************************************
       else if (cm.eq.'ni' ) then 
        if(nitems.eq.1) then
         read (aline2, *) m
-        kcalculate = ( m.gt.0)
+        print *, 'kcalculate before ni:', kcalculate
+c        kcalculate = ( m.gt.0)
+        print *, 'kcalculate after ni:', kcalculate
         do i=1,m
          icontrol(2*i-1) = 2
          icontrol(2*i) = 1
@@ -4488,6 +4491,7 @@ c* transients
       if (do_trans) call writetrans 
 
 c**  make profile files     
+      print *, 'nlines, kcalculate:', nlines, kcalculate
       if ( nlines.gt.0 .and. kcalculate ) call defprofiles
 
 c-- output grid file for contouring and GMT vectors
@@ -7936,7 +7940,7 @@ c*
       do 40 iz=1, nz-1
         do 30 ix=1, nx-1
 
-c        print *, 'doing Kf, Ix, Iz ', kf, ix, iz
+        print *, 'doing Kf, Ix, Iz ', kf, ix, iz
       
 c-- corner nodes of this element, starting in +X direction
       call setxyz(ix,  iz,  kf,x(1),y(1),z(1),u(1),v(1),e(1),p(1))
@@ -8187,6 +8191,7 @@ c*** -- loop through all points and calculate surface deformation
 
 c** negative here is for backslip, GFs have backslip built in
       umult =  -area_fac
+c      umult =  area_fac
       if (nonzero_slip) then
 
 c profile lines
@@ -11452,6 +11457,7 @@ c      print *, 'Number of node parms =', num_node_parms
       write (*, 53) expname,nd,nparms,kdof
   53  format('Model ',a4,' Ndata=',i8,' Npar=',i5,' DOF=',i8)
 
+      write(*,*) 'nd:',nd
       if (nd.gt.0 ) then
 c* make GF directory if necessary
         
@@ -17530,6 +17536,7 @@ c      common /vq2/ num_quakefiles
 
 c'-- data for line types
 
+      print *, 'nlines:', nlines
       if(nlines.eq.0 ) return
 
       print *, 'Writing profiles '
@@ -17541,7 +17548,6 @@ c'-- data for line types
       endif
 
 c*** write calculated profile lines
-      
       do 112 j = 1, nlines
 
       print *, 'Processing profile line ', prof_num(j)
@@ -29218,10 +29224,12 @@ c***************************************************************************
       if (on_fault(k)) a1 = '*'
       
       Ux = u_grid(1,k) + u_grid(6,k) + u_grid(10,k) 
+c      Ux = u_grid(1,k) 
       Sx = dsqrt(u_grid(3,k)**2 + u_grid(8,k)**2 + 
      .    u_grid(12,k))
       
       Uy = u_grid(2,k) + u_grid(7,k) + u_grid(11,k) 
+c      Uy = u_grid(2,k) 
       Sy = dsqrt(u_grid(4,k)**2 + u_grid(9,k)**2 + 
      .    u_grid(13,k))
 
@@ -30585,27 +30593,42 @@ c***********************************************************************
       include "tdefcom1.h"
 
 c* commons for kml
-      character*80 kmlhdr
-      common /kml1/ kmlhdr
+      character*800 kmlhdr
+      character*256  defnode_path
+      common /kml1/ kmlhdr,defnode_path
 
       character quote*1, comma*1, block_name*4
       character*256 a,b
+      
+      logical lexist
 
       quote = char(34)
       comma = char(44)
       zero = 0.0d0
 
-c      print *, kmlhdr
+      kmlhdr = 'kml.header'
+      inquire(file=kmlhdr, exist=lexist)
+      if (.not. lexist) then
+         call getenv('TDEFNODE_PATH', defnode_path)
+         if (defnode_path .ne. ' ') then
+             kmlhdr = trim(defnode_path)//'/kml.header'
+         else
+             kmlhdr = ' '
+         endif
+      endif
+      print *, kmlhdr
 
       call fopen (kl, 1, '_faults.kml ' )
 
 c write kml header
+      if (kmlhdr(1:1).ne.' ') then
        call fopen (k9, 0, kmlhdr )
         do i=1,100
          read (k9, '(a256)', end=8) aline
          write(kl, '(a256)') aline
         enddo
   8    k = kfclose(k9)
+      endif
 
 c* write used faults
       do kf = 1, MAX_f
@@ -30641,12 +30664,14 @@ c Block names
       call fopen (kl, 1, '_blocks.kml ' )
 
 c write kml header
+      if (kmlhdr(1:1).ne.' ') then
        call fopen (k9, 0, kmlhdr )
         do i=1,100
          read (k9, '(a256)', end=9) aline
          write(kl, '(a256)') aline
         enddo
   9    k = kfclose(k9)
+      endif
 
        do jb = 1, nblocks
         if (block_flag(jb) ) then
@@ -30679,12 +30704,14 @@ c* write unused faults
       call fopen (kl, 1, '_faults_unused.kml ' )
 
 c write kml header
+      if (kmlhdr(1:1).ne.' ') then
        call fopen (k9, 0, kmlhdr )
         do i=1,100
          read (k9, '(a256)', end=10) aline
          write(kl, '(a256)') aline
         enddo
   10    k = kfclose(k9)
+      endif
 
       do kf = 1, MAX_f
        nx = nxf(kf)

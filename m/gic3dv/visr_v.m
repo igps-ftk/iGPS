@@ -171,7 +171,9 @@ for itau_idx = 1:length(tau_values)
     azimin = min(azi);
     dazim1 = azimax - azimin;
     
-    if dazim1 <= 180.0
+    if dazim1 <= 150.0
+%     if dazim1 <= 180.0
+%         dazim1
         indxx = 2;
         continue;
     end
@@ -182,7 +184,9 @@ for itau_idx = 1:length(tau_values)
     azimin = min(azi);
     dazim2 = azimax - azimin;
     
-    if dazim2 <= 180.0
+    if dazim2 <= 150.0
+%     if dazim2 <= 180.0
+%         dazim2
         indxx = 2;
         continue;
     end
@@ -206,8 +210,8 @@ for itau_idx = 1:length(tau_values)
             dazi_positive = dazi_all(dazi_all > 0.0);
             dazi_negative = dazi_all(dazi_all < 0.0);
             
-            daz1 = min([dazi_positive; 180.0]);
-            daz2 = max([dazi_negative; -180.0]);
+            daz1 = min([dazi_positive 180.0]);
+            daz2 = max([dazi_negative -180.0]);
             
             wght(i) = (0.5 * (daz1 - daz2) + azi_avrg) * nslctz / azi_tot;
         end

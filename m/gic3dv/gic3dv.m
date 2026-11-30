@@ -42,9 +42,10 @@ global veldath veldatv crpdat ainv_vh ainv_vv prmtr maxsit
 
 % constants
 maxsit = 3500
-maxpxl = 12000;
+% maxpxl = 12000;
+maxpxl = 200000;
 maxc = 10;
-maxsar = 5;
+maxsar = 8;
 maxold = 2000;
 maxdat = 3*maxold + 3*maxsar;
 
@@ -74,7 +75,8 @@ nsite = 0; ms = 0; nold = 0; ndata = 0;
 % geographical coordinates of gps stations
 lonlh = zeros(1, maxsit+1); latlh = zeros(1, maxsit+1);
 lonlv = zeros(1, maxsit+1); latlv = zeros(1, maxsit+1);
-isd = zeros(300, 300);
+% isd = zeros(300, 300);
+isd = zeros(3000, 3000);
 
 % local coordinates (X, Y) and horizontal velocity components for gps stations
 lonh = zeros(1, maxsit); lath = zeros(1, maxsit);
@@ -262,7 +264,11 @@ sarf = cell(1, nsarf);
 for i = 1:nsarf
   tmpstr = strtrim(fgetl(fid_drv));
   space_pos = find(tmpstr == ' ', 1);
-  sarf{i} =tmpstr(1:space_pos-1)
+  if (space_pos > 1)
+    sarf{i} =tmpstr(1:space_pos-1)
+  else
+    sarf{i} =tmpstr
+  end
 end
 %
 % input scaling factors of InSAR LOS data input
@@ -750,108 +756,108 @@ end
 veldath.areah = areah ;
 veldatv.areav = areav;
 
-%
-fprintf('horizontal gps velocity interpolation at stations ...\n');
-perc_i=10;
-for i = 1:nstnh
-  % for i = 7:7
-  % horizontal gps velocity interpolation and uncerstainty estimate
-  perc=(i/nstnh*100);
-  if perc > perc_i
-    fprintf('  %d%%', floor(perc));
-    perc_i=perc_i+10;
-  end
-  [iout, indxx, ainv, bb] = visr_h(lath(i), lonh(i), min_tau, max_tau, ...
-    in_tau, is_wght, id_wght, wt0, rtau_h, isl);
-  
-  vx_sig(i) = sqrt(ainv(1,1));
-  vy_sig(i) = sqrt(ainv(2,2));
-  vxs(i) = bb(1);
-  vys(i) = bb(2);
-end
-fprintf(' 100%%\n');
+% %
+% fprintf('horizontal gps velocity interpolation at stations ...\n');
+% perc_i=10;
+% for i = 1:nstnh
+%   % for i = 7:7
+%   % horizontal gps velocity interpolation and uncerstainty estimate
+%   perc=(i/nstnh*100);
+%   if perc > perc_i
+%     fprintf('  %d%%', floor(perc));
+%     perc_i=perc_i+10;
+%   end
+%   [iout, indxx, ainv, bb] = visr_h(lath(i), lonh(i), min_tau, max_tau, ...
+%     in_tau, is_wght, id_wght, wt0, rtau_h, isl);
+%   
+%   vx_sig(i) = sqrt(ainv(1,1));
+%   vy_sig(i) = sqrt(ainv(2,2));
+%   vxs(i) = bb(1);
+%   vys(i) = bb(2);
+% end
+% fprintf(' 100%%\n');
+% 
+% %  compute median for sigma of interpolated velocity at GPS site by bootstrapping
+% for i = 1:nstnh
+%   tmp(i) = sqrt(vx_sig(i)^2 + vy_sig(i)^2);
+% end
+% tmp_sorted = sortit(tmp, nstnh);
+% v_sig_m = tmp_sorted(floor(nstnh/2) + 1);
+% 
+% %
+% for i = 1:nstnh
+%   tmp(i) = sqrt((vxs(i) - uxlh(i))^2 + (vys(i) - uylh(i))^2);
+% end
+% tmp_sorted = sortit(tmp, nstnh);
+% vs_m = tmp_sorted(floor(nstnh/2) + 1);
+% 
+% %median values for formal uncertainty and bootstrapping residual and their ratio for 2D
+% wt_h = vs_m / v_sig_m;
+% fprintf('  v_sig_m,vs_m,wt_h: %10.4f %10.4f %10.4f\n', v_sig_m, vs_m, wt_h);
+% 
+% % output horizontal GPS velocity result from bootstrapping
+% fid41 = fopen(gps_h_outf, 'w');
+% fprintf(fid41, ' %10.4f%10.4f%10.4f\n', v_sig_m, vs_m, wt_h);
+% fprintf(fid41, ' 1site,2lon,3lat,4vE,5vE_interp,6vE_interp_sig,7vN,8vN_interp,9vN_interp_sig\n');
+% for i = 1:nstnh
+%   fprintf(fid41, '%8s%10.4f%10.4f%8.2f%8.2f%8.2f%8.2f%8.2f%8.2f\n', ...
+%     stnlh{i}, lonlh(i), latlh(i), uxlh(i), vxs(i), vx_sig(i), uylh(i), vys(i), vy_sig(i));
+% end
+% fclose(fid41);
+% % return;
 
-%  compute median for sigma of interpolated velocity at GPS site by bootstrapping
-for i = 1:nstnh
-  tmp(i) = sqrt(vx_sig(i)^2 + vy_sig(i)^2);
-end
-tmp_sorted = sortit(tmp, nstnh);
-v_sig_m = tmp_sorted(floor(nstnh/2) + 1);
-
-%
-for i = 1:nstnh
-  tmp(i) = sqrt((vxs(i) - uxlh(i))^2 + (vys(i) - uylh(i))^2);
-end
-tmp_sorted = sortit(tmp, nstnh);
-vs_m = tmp_sorted(floor(nstnh/2) + 1);
-
-%median values for formal uncertainty and bootstrapping residual and their ratio for 2D
-wt_h = vs_m / v_sig_m;
-fprintf('  v_sig_m,vs_m,wt_h: %10.4f %10.4f %10.4f\n', v_sig_m, vs_m, wt_h);
-
-% output horizontal GPS velocity result from bootstrapping
-fid41 = fopen(gps_h_outf, 'w');
-fprintf(fid41, ' %10.4f%10.4f%10.4f\n', v_sig_m, vs_m, wt_h);
-fprintf(fid41, ' 1site,2lon,3lat,4vE,5vE_interp,6vE_interp_sig,7vN,8vN_interp,9vN_interp_sig\n');
-for i = 1:nstnh
-  fprintf(fid41, '%8s%10.4f%10.4f%8.2f%8.2f%8.2f%8.2f%8.2f%8.2f\n', ...
-    stnlh{i}, lonlh(i), latlh(i), uxlh(i), vxs(i), vx_sig(i), uylh(i), vys(i), vy_sig(i));
-end
-fclose(fid41);
-% return;
-
-%
-fprintf('vertical gps velocity interpolation at stations ...\n');
-perc_i=10;
-for i = 1:nstnv
-  perc=(i/nstnv*100);
-  if perc > perc_i
-    fprintf('  %d%%', floor(perc));
-    perc_i=perc_i+10;
-  end
-  % horizontal gps velocity interpolation and uncerstainty estimate
-  [indxx, iout, ainv, bb] = visr_h(latv(i), lonv(i), min_tau, max_tau, ...
-    in_tau, is_wght, id_wght, wt0, rtau_h, isl);
-  
-  vx_sig(i) = sqrt(ainv(1,1));
-  vy_sig(i) = sqrt(ainv(2,2));
-  vxs(i) = bb(1);
-  vys(i) = bb(2);
-  
-  % vertical gps velocity interpolation and uncerstainty estimate
-  [iout, indxx, azinv, bbz] = visr_v(latv(i), lonv(i), min_tau, max_tau, ...
-    in_tau, is_wght, id_wght, wt0, rtau_v, isl);
-  
-  vz_sig(i) = sqrt(azinv(1,1));
-  vzs(i) = bbz(1);
-end
-fprintf(' 100%%\n');
-
-%
-for i = 1:nstnv
-  tmp(i) = sqrt(vx_sig(i)^2 + vy_sig(i)^2 + vz_sig(i)^2);
-end
-tmp_sorted = sortit(tmp, nstnv);
-vz_sig_m = tmp_sorted(floor(nstnv/2) + 1);
-
-for i = 1:nstnv
-  tmp(i) = sqrt((vxs(i) - uxlh(i))^2 + (vys(i) - uylh(i))^2 + (vzs(i) - uzlv(i))^2);
-end
-tmp_sorted = sortit(tmp, nstnv);
-vzs_m = tmp_sorted(floor(nstnv/2) + 1); %compute median value of 3D GPS bootstrapping velocity residual RMS
-
-wt_v = vzs_m / vz_sig_m;
-fprintf('  vz_sig_m,vzs_m,wt_v: %10.4f %10.4f %10.4f\n', vz_sig_m, vzs_m, wt_v);
-
-%
-fid42 = fopen(gps_v_outf, 'w');
-fprintf(fid42, ' %10.4f%10.4f%10.4f\n', vz_sig_m, vzs_m, wt_v); %median values for formal uncertainty and bootstrapping residual RMS and their ratio for 3D
-fprintf(fid42, ' 1site,2lon,3lat,4vU,5vU_interp,6vU_interp_sig\n');
-for i = 1:nstnv
-  fprintf(fid42, '%8s%10.4f%10.4f%8.2f%8.2f%8.2f\n', ...
-    stnlv{i}, lonlv(i), latlv(i), uzlv(i), vzs(i), vz_sig(i));
-end
-fclose(fid42);
+% %
+% fprintf('vertical gps velocity interpolation at stations ...\n');
+% perc_i=10;
+% for i = 1:nstnv
+%   perc=(i/nstnv*100);
+%   if perc > perc_i
+%     fprintf('  %d%%', floor(perc));
+%     perc_i=perc_i+10;
+%   end
+%   % horizontal gps velocity interpolation and uncerstainty estimate
+%   [indxx, iout, ainv, bb] = visr_h(latv(i), lonv(i), min_tau, max_tau, ...
+%     in_tau, is_wght, id_wght, wt0, rtau_h, isl);
+%   
+%   vx_sig(i) = sqrt(ainv(1,1));
+%   vy_sig(i) = sqrt(ainv(2,2));
+%   vxs(i) = bb(1);
+%   vys(i) = bb(2);
+%   
+%   % vertical gps velocity interpolation and uncerstainty estimate
+%   [iout, indxx, azinv, bbz] = visr_v(latv(i), lonv(i), min_tau, max_tau, ...
+%     in_tau, is_wght, id_wght, wt0, rtau_v, isl);
+%   
+%   vz_sig(i) = sqrt(azinv(1,1));
+%   vzs(i) = bbz(1);
+% end
+% fprintf(' 100%%\n');
+% 
+% %
+% for i = 1:nstnv
+%   tmp(i) = sqrt(vx_sig(i)^2 + vy_sig(i)^2 + vz_sig(i)^2);
+% end
+% tmp_sorted = sortit(tmp, nstnv);
+% vz_sig_m = tmp_sorted(floor(nstnv/2) + 1);
+% 
+% for i = 1:nstnv
+%   tmp(i) = sqrt((vxs(i) - uxlh(i))^2 + (vys(i) - uylh(i))^2 + (vzs(i) - uzlv(i))^2);
+% end
+% tmp_sorted = sortit(tmp, nstnv);
+% vzs_m = tmp_sorted(floor(nstnv/2) + 1); %compute median value of 3D GPS bootstrapping velocity residual RMS
+% 
+% wt_v = vzs_m / vz_sig_m;
+% fprintf('  vz_sig_m,vzs_m,wt_v: %10.4f %10.4f %10.4f\n', vz_sig_m, vzs_m, wt_v);
+% 
+% %
+% fid42 = fopen(gps_v_outf, 'w');
+% fprintf(fid42, ' %10.4f%10.4f%10.4f\n', vz_sig_m, vzs_m, wt_v); %median values for formal uncertainty and bootstrapping residual RMS and their ratio for 3D
+% fprintf(fid42, ' 1site,2lon,3lat,4vU,5vU_interp,6vU_interp_sig\n');
+% for i = 1:nstnv
+%   fprintf(fid42, '%8s%10.4f%10.4f%8.2f%8.2f%8.2f\n', ...
+%     stnlv{i}, lonlv(i), latlv(i), uzlv(i), vzs(i), vz_sig(i));
+% end
+% fclose(fid42);
 
 %
 fprintf('gps velocity interpolation for grid ...\n');
@@ -1148,7 +1154,9 @@ fprintf('nlon,nlat: %d %d\n', nlon, nlat);
 
 for i = 1:nlon %iterate over lat/lon for data selection
   ilon = (i-1) * mlon + 1;
+  fprintf('  i of nlon %d / %d\n', i, nlon);
   for j = 1:nlat
+%     fprintf('    j = %d / %d (%.0f%%)\n', j, nlat, j/nlat*100);
     jlat = (j-1) * mlat + 1;
     
     % select InSAR data with multiple entries
@@ -1193,6 +1201,7 @@ for i = 1:nlon %iterate over lat/lon for data selection
     qlat(1) = qlat_local(1);
     qlon(1) = qlon_local(1);
     
+%     fprintf('horizontal gps velocity interpolation and uncerstainty estimate\n');
     % horizontal gps velocity interpolation and uncerstainty estimate
     [iout, indxx, ainv, bb] = visr_h(qlat(1), qlon(1), min_tau, max_tau, ...
       in_tau, is_wght, id_wght, wt0, rtau_h,  isl);
@@ -1240,7 +1249,9 @@ nold = iold;
 npr = 3*nsarf + 3*nold;
 
 % construct partial derivatives for ramp parameters
+fprintf('construct partial derivatives for ramp parameters\n');
 for i = 1:nsarf
+  fprintf('  i of nsarf %d / %d\n', i, nsarf);
   idata = idata + 1;
   b(idata) = 0.0;
   a(idata, 3*(i-1)+1) = 1.0 / offsig;
@@ -1257,7 +1268,9 @@ end
 ndata = idata;
 
 % aa = a' * a (aa = a^t*a)
+fprintf('aa = aT * a (aa = a^t*a)\n');
 for i = 1:npr
+  fprintf('  i of npr %d / %d\n', i, npr);
   for j = 1:i
     aat(i,j) = 0.0;
     for k = 1:ndata
@@ -1268,7 +1281,9 @@ for i = 1:npr
 end
 
 % bb = a' * b (bb = a^t*b)
+fprintf('bb = aT * b (bb = a^t*b)\n');
 for i = 1:npr
+  fprintf('  i of npr %d / %d\n', i, npr);
   bbt(i) = 0.0;
   for j = 1:ndata
     bbt(i) = bbt(i) + a(j,i) * b(j);
@@ -1276,12 +1291,15 @@ for i = 1:npr
 end
 
 %solve b=a*x
+fprintf('solve b=a*x\n');
 [aat_lu, indx1, d] = dludcmp(aat, npr, maxdat);
 bbt_sol = dlubksb(aat_lu, npr, maxdat, indx1, bbt);
 bbt = bbt_sol;
 
 % invert n
+fprintf(' invert n\n');
 for i = 1:npr
+  fprintf('  i of npr %d / %d\n', i, npr);
   for j = 1:npr
     ainvm(i,j) = 0.0;
   end
@@ -1338,8 +1356,12 @@ fprintf('nlon,nlat: %d %d\n', nlon, nlat);
 %
 for i = 1:nlon  % iteration over grid points
   fprintf('  i of nlon %d / %d\n', i, nlon);
+
+  step = max(1, round(nlat / 10));
   for j = 1:nlat
-    fprintf('    j of nlat %d / %d\n', j, nlat);
+    if mod(j, step) == 0 || j == nlat
+      fprintf('    j = %d / %d (%.0f%%)\n', j, nlat, j/nlat*100);
+    end
     zlon = lonmin + (i-1) * dlon;
     zlat = latmin + (j-1) * dlat;
     idata = 0;

@@ -21,14 +21,14 @@
 
 PROG=sh_sar_plot_intf_in
 
-gmtset PS_MEDIA = a4
-gmtset FONT_TITLE = 12p
-gmtset FONT_LABEL         = 8p
-gmtset FONT_ANNOT_PRIMARY = 9p
-gmtset MAP_FRAME_PEN               = .5p
-gmtset MAP_FRAME_WIDTH             = 0.1c
-gmtset MAP_TICK_LENGTH = .1c
-gmtset MAP_TITLE_OFFSET = .1051c
+gmt gmtset PS_MEDIA = a4
+gmt gmtset FONT_TITLE = 12p
+gmt gmtset FONT_LABEL         = 8p
+gmt gmtset FONT_ANNOT_PRIMARY = 9p
+gmt gmtset MAP_FRAME_PEN               = .5p
+gmt gmtset MAP_FRAME_WIDTH             = 0.1c
+gmt gmtset MAP_TICK_LENGTH = .1c
+gmt gmtset MAP_TITLE_OFFSET = .1051c
 
 if [ ! -s baseline_table.dat ]; then
   echo -e "[$PROG]\033[1;33;41mERROR\033[0m:baseline_table.dat file is missing!!"
@@ -117,9 +117,9 @@ while read line; do
   #exit
 done < $file
 
-R=`gmtinfo -I2/200 .tmp_`
-psxy $R -JX5i/4i -Sc.1c -Gyellow -W.35p,red -B1f.5:"Time":/200f100:"Distance (m)"::."baseline vs. time":/WSen -P -K .tmp_ > $ofile
-psxy -R -J -W0.2p,purple,- -O -K .tmp_  >> $ofile
+R=`gmt gmtinfo -I2/200 .tmp_`
+gmt psxy $R -JX5i/4i -Sc.1c -Gyellow -W.35p,red -B1f.5:"Time":/200f100:"Distance (m)"::."baseline vs. time":/WSen -P -K .tmp_ > $ofile
+gmt psxy -R -J -W0.2p,purple,- -O -K .tmp_  >> $ofile
 
 
 #add text label to observations
@@ -137,7 +137,7 @@ if [ "$is_lbl" == "y" ]; then
   gmt pstext -R -J -F+f5p+a0+j1 -O -K .tmp_2 >> $ofile
 fi
 
-psxy -R -J -O <<eof -W1p,red,- >> $ofile
+gmt psxy -R -J -O <<eof -W1p,red,- >> $ofile
 >
 0 -10000
 0 10000
@@ -147,6 +147,6 @@ psxy -R -J -O <<eof -W1p,red,- >> $ofile
 eof
 
 echo "converting JPEG ..."
-psconvert -A -Tj $ofile
+gmt psconvert -A -Tj $ofile
 echo "converting PDF ..."
-psconvert -A -Tf $ofile
+gmt psconvert -A -Tf $ofile

@@ -11,7 +11,7 @@ c   % visr < drive.file
 c
 c ---------------------------------------------------------------------
       implicit real*8 (a-h,l,o-z)
-      parameter (maxsit=5000,maxc=10)
+      parameter (maxsit=50000,maxc=10)
       character*100 head
       character*20 stnf,sitf,outf,crpf
       character*8 stnl(maxsit+1)
@@ -336,7 +336,8 @@ c ---------------------------------------------------------------------
             enddo
 
             call cmp_strain(x,covx,emax,emaxsd,emin,eminsd,
-     .           taumax,tausd,dexazim,azsd,dilat,ddilat)
+*     .           taumax,tausd,dexazim,azsd,dilat,ddilat)
+     .           taumax,tausd,dexazim,azsd,dilat,ddilat,tau2inv)
 
             emax = emax*1000.0d0
             emaxsd = emaxsd*1000.0d0
@@ -346,6 +347,7 @@ c ---------------------------------------------------------------------
             tausd = tausd*1000.0d0
             dilat = dilat*1000.0d0
             ddilat = ddilat*1000.0d0
+            tau2inv = tau2inv*1000.0d0
 
             do i = 3,6
               bb(i) = bb(i)*1000.0d0
@@ -355,7 +357,7 @@ c ---------------------------------------------------------------------
             write(9,91) tlon,tlat,bb(1),v(1),bb(2),v(2),vcrrl,
      .      bb(6),v(6),(bb(j),v(j),j=3,5),
      .      emax,emaxsd,emin,eminsd,taumax,tausd,dexazim,azsd,
-     .      dilat,ddilat,rtau,wtt,chisq,nslct
+     .      dilat,ddilat,rtau,wtt,chisq,nslct,tau2inv
           else  
             write(9,92) tlon,tlat,indxx
           endif
@@ -367,14 +369,14 @@ c ---------------------------------------------------------------------
 90    format('longitude latitude      vx+dvx       vy+dvy    cxy',
      . 9x,'w+dw         exx+dexx         exy+dexy         eyy+deyy',
      . 9x,'emax+demax       emin+demin        shr+dshr         azi+dazi',
-     . 8x,'dilat+ddilat     dis.    weight    chisq   nsite')
+     . 8x,'dilat+ddilat     dis.    weight    chisq   nsite    tau2inv')
 94    format('  deg       deg          mm/a         mm/a      /'
      . 6x,'nano-rad/a    nano-strain/a    nano-strain/a    ',
      . 'nano-strain/a    nano-strain/a    nano-strain/a    ',
      . 'nano-strain/a        degree       nano-strain/a    km',
-     . '        /         /       /')
+     . '        /         /       /    nano-strain/a')
 91    format(f8.3,f9.3,1x,2(f7.1,f6.1),f7.2,f8.1,f7.1,6(f9.1,f8.1),2f9.1,
-     .      (f9.1,f8.1),f9.1,2f9.2,i6)
+     .      (f9.1,f8.1),f9.1,2f9.2,i6,1x,f9.1)
 92    format(f8.3,f9.3,2x,7hindex =,i2)
 
       close(9)
@@ -662,7 +664,8 @@ c ---------------------------------------------------------------------
       end
 
       subroutine cmp_strain(x,covx,emax,emaxsd,emin,eminsd,
-     .           taumax,tausd,dexazim,azsd,dilat,ddilat)
+*     .           taumax,tausd,dexazim,azsd,dilat,ddilat)
+     .           taumax,tausd,dexazim,azsd,dilat,ddilat,tau2inv)
       implicit real*8 (a-h,o-z)
       dimension x(3),covx(3,3),v(3)
       common /prmtr/ pi,cov,cutoff_dis,wt_az
@@ -717,6 +720,10 @@ c ---------------------------------------------------------------------
       dilat=x(1)+x(3)
       ddilat=dsqrt(covx(1,1)+covx(3,3)+2*covx(1,3))
 
+* computer the second ivnariant of strain tensor
+      tau2inv=dsqrt(2*taumax**2+0.5*dilat**2)
+      
+      
       return
       end
 

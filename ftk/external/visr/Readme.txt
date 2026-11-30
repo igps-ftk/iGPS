@@ -1,3 +1,9 @@
+Update:
+  + Add the second invariant to the output (the last column)
+      by tianyf on Tue Feb 24 20:39:18 CST 2026
+    The 2nd invariant (tau2inv) is calcauted as (Wang & Shen, 2020, JGR-SE):
+      tau2inv = sqrt( 2 * max_shear**2 + 0.5 * dilation**2 ) 
+
 This code works for interpolation of horizontal velocities (or displacements).  It inputs a discretized velocity (or displacement) dataset, and has the options to do the following:
 1. check velocity data compatibility
 2. interpolate velocity data and estimate velocities at given locations

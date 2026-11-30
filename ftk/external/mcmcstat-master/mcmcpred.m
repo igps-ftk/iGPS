@@ -24,6 +24,8 @@ else
 %   lims = [0.05,0.5,0.95];
 end
 
+lims
+
 if isfield(results,'sstype')
   sstype = results.sstype;
 else

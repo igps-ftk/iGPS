@@ -74,6 +74,8 @@ N=3r
 
 is_tar_gnss=y
 
+oI=.009
+
 while [ "$1" != "" ]; do
   case $1 in
     -g|-gnss)
@@ -84,6 +86,9 @@ while [ "$1" != "" ]; do
       ;;
     -N|-m|-model)
       N=$2
+      ;;
+    -oI)
+      oI=$2
       ;;
     -t|-tar)
       is_tar_gnss=$2
@@ -254,7 +259,7 @@ gmt grdsample ${file_tmp_insar_gnss_diff_trend_flt} -I$incre -G$file_tmp_insar_g
 
 
 
-gmt grdsample $ofile -I.009 -G${ofile3_name}.grd=cf
+gmt grdsample $ofile -I${oI} -G${ofile3_name}.grd=cf
 gmt grd2xyz ${ofile3_name}.grd -s > ${ofile3_name}.xyz
 paste ${ofile3_name}.xyz rms_mask_ll3.xyz | awk '{print $1,$2,$3,$6}' > ${ofile3_name}.xyze
 

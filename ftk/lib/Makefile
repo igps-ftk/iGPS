@@ -51,6 +51,7 @@ $(FTK_LIB) : \
 	$(FTK_LIB)(desuffix.o) \
 	$(FTK_LIB)(determ.o) \
 	$(FTK_LIB)(ffind.o) \
+	$(FTK_LIB)(file_search.o) \
 	$(FTK_LIB)(getfilename.o) \
 	$(FTK_LIB)(getfileext.o) \
 	$(FTK_LIB)(getlun.o) \

@@ -43,21 +43,27 @@ PRO GIF_FROM_JPEG, $
     path='D:\ICD\Eighth\2019\20190325.ground.radar.miyun.shouyun.mining.spot\a'
     PTN='*.jpg'
     
-    path='C:\Downloads\ice\Presentation1\2'
-    path='D:\ICD\Eighth\2025\20250523.lunwen.pingyi\yu.yang\2'
-    path='D:\gsar\gic3dv\gcf\profiles\pp.fa_bns_userAxis_parallel'
+    path='D:\tmp\jilong\pre-post\zoom\registered'
     
     
     ofile=path+path_sep()+'pre-post-comparison2.gif'
     
-    delay=200
-    delay_long=200
-    delay=60
-    delay_long=60
-    delay=90
-    delay_long=90
-    ;    delay=10
-    ;    delay_long=10
+;    delay=200
+;    delay_long=200
+;    delay=60
+;    delay_long=60
+;    delay=90
+;    delay_long=90
+
+        delay=50
+        delay_long=50
+    delay=50
+    delay_long=50
+        delay=25
+        delay_long=25
+        
+;            delay=10
+;        delay_long=10
 ;    delay=10
 ;    delay_long=10
 ;        delay=5

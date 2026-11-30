@@ -67,6 +67,7 @@ def compute_derived_quantities(exx, exy, eyy):
     max_shear = 0.5 * np.sqrt(np.square(exx - eyy) + 4*np.square(exy))
     I2nd = 0.5 * (exx*eyy - np.square(exy))
     dilatation = exx + eyy
+    I2nd = np.sqrt(2 * np.square(max_shear) + 0.5 * np.square(dilatation))
 
     # Azimuth is tricky so leaving it as a for-loop for now
     azimuth = np.zeros(np.shape(exx));

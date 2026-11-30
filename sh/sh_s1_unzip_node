@@ -225,7 +225,7 @@ for line in $lines; do
 done
 
 if [ "$file_tmp" != "" ]; then
-  \rm -f $file_tmp $file2_tmp
+  echo "\rm -f $file_tmp $file2_tmp"
 fi
 
 echo "[$PROG]INFO: done."

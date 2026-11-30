@@ -127,7 +127,6 @@ $(GNSS_DATA_FORMAT)(l_l_r2llr_func.o): ../../../inc/ftk.h
 
 
 install:
-	$(INSTALL) gnss_data_format $(bindir)
 	$(INSTALL) asc2bin_sio $(bindir)
 	$(INSTALL) asc2bin_sios $(bindir)
 	$(INSTALL) jpl2sios $(bindir)

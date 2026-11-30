@@ -199,7 +199,7 @@ if [ "$track" != "" ]; then
   qstr="$qstr\&relativeOrbit=${track}"
 fi
 
-qstr="$qstr > ${out_file}"
+qstr="$qstr\&maxResults=2000 > ${out_file}"
 echo $qstr
 echo $qstr | sh
 

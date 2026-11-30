@@ -57,7 +57,7 @@ c
      . MAX_fc           = 10,
      . MAX_gps          = 30000, 
      . MAX_gps_files    = 20, 
-     . MAX_gridpts      = 1000,
+     . MAX_gridpts      = 10101,
      . MAX_grids        = 5,
      . MAX_hc           = 400,
      . MAX_insar_pts    = 30000,

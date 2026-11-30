@@ -113,6 +113,7 @@ n=0
 #echo $n $np $ntot
 echo "[$PROG]INFO: #interferograms is $ntot"
 while read line; do
+  #echo "line $line"
 
     n=`expr $n + 1`
     #echo $n $np $ntot
@@ -137,8 +138,11 @@ while read line; do
     #doyr1a=`echo  $doyr1 | awk '{printf("%03d", $1 - 1)}'`
     #doyr2a=`echo  $doyr2 | awk '{printf("%03d", $1 - 1)}'`
 
-    doyr1a=`cat baseline_table.dat | grep $ymd1 | awk '{print substr($2,5,3)}'`
-    doyr2a=`cat baseline_table.dat | grep $ymd2 | awk '{print substr($2,5,3)}'`
+    doyr1a=`cat baseline_table.dat | grep "S1_${ymd1}" | awk '{print substr($2,5,3)}'`
+    doyr2a=`cat baseline_table.dat | grep "S1_${ymd2}" | awk '{print substr($2,5,3)}'`
+#    echo year1 doyr1a $year1  $doyr1a
+ #       echo year2  doyr2a $year2 $doyr2a
+	#exit
 
 
     if [ -d ${year1}${doyr1a}_${year2}${doyr2a} -o -d ./intf_all/${year1}${doyr1a}_${year2}${doyr2a} ]; then

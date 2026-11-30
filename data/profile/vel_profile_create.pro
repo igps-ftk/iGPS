@@ -186,14 +186,14 @@ PRO VEL_PROFILE_CREATE, vfile, $  ;velocity file (in varied formats)
     ;    opath='D:\gsar\gic3dv\atf.d019\asc_des\profiles\p.fa_kunlun_jss_revised3_atf\'
     ;    f2files=['C:\GMT_pub\vector\profile\fa_atf_ext_west.psxy']
   
-    ;haiyuan (hyf)
-    vfile='D:\gsar\gic3dv\hyf\asc_des\insar_3d_20250420.psvelo'
-    inputfmt=84
-    fa='fa_haiyuan'
-    length_profile=1200
-    opath='D:\gsar\gic3dv\hyf\asc_des\profiles\p.fa_haiyuan_20250420_multiple'
-    f2files=['C:\GMT_pub\vector\profile\fa_qinglinbeiyuan_ext.psxy','C:\GMT_pub\vector\profile\fa_longshoushan_ext.psxy']
-    
+;    ;haiyuan (hyf)
+;    vfile='D:\gsar\gic3dv\hyf\asc_des\insar_3d_20250420.psvelo'
+;    inputfmt=84
+;    fa='fa_haiyuan'
+;    length_profile=1200
+;    opath='D:\gsar\gic3dv\hyf\asc_des\profiles\p.fa_haiyuan_20250420_multiple'
+;    f2files=['C:\GMT_pub\vector\profile\fa_qinglinbeiyuan_ext.psxy','C:\GMT_pub\vector\profile\fa_longshoushan_ext.psxy']
+;    
     
     ;    vfile='D:\gsar\gic3dv\g219\asc_des\insar_3d.psvelo'
     ;    ;pfile='D:\gsar\gic3dv\g219\asc_des\profiles\p.fa_karakax_new2\profiles_auto.psxy'
@@ -223,6 +223,24 @@ PRO VEL_PROFILE_CREATE, vfile, $  ;velocity file (in varied formats)
     ;;    fa='fa_tyr'
     ;;    auto_strike=3
     ;    opath='D:\gsar\gic3dv\yzs\asc_des\profiles_y15-19\p.'+fa
+;    
+;        ;xianshuihe fault (xshf)
+;    vfile='D:\gsar\gic3dv\xsh\asc_des.diao_wang_crp\insar_3d_20251128.psvelo'
+;    inputfmt=84
+;    fa='fa_xsh_b'
+;    length_profile=600
+;    opath='D:\gsar\gic3dv\xsh\profiles\p.fa_xsh_b_20251128_crp_toLitang'
+;    f2files=['C:\GMT_pub\vector\profile\fa_litang.psxy']
+;    
+    
+    vfile='D:\gsar\gic3dv\xsh\asc_des.diao_wang_crp\gic3dv.sichuan.test\out.01\gic3dv.out'
+        inputfmt=111
+    fa='fa_xsh_b'
+    auto_strike=1
+    length_profile=700
+    opath='D:\gsar\gic3dv\xsh\asc_des.diao_wang_crp\gic3dv.sichuan.test\out.01\pg.fa_xsh_b_perp_toLitang'
+    f2files=['C:\GMT_pub\vector\profile\fa_litang.psxy']
+    
     
     is_fault_trace_downsample=0
     ;    auto_strike=3
@@ -481,6 +499,7 @@ PRO VEL_PROFILE_CREATE, vfile, $  ;velocity file (in varied formats)
   FOR pi=0ull,np-1 DO BEGIN  ;loop for each profile
     ;  FOR pi=16,16 DO BEGIN  ;test
     ;  FOR pi=8,8 DO BEGIN  ;test
+;      FOR pi=150,173 DO BEGIN  ;test
     ;  FOR pi=86,np-1  DO BEGIN  ;test
   
     xys=REFORM(pxys[*,*,pi])
@@ -530,6 +549,7 @@ PRO VEL_PROFILE_CREATE, vfile, $  ;velocity file (in varied formats)
     ;if no intersection between profile and fault line, it returns null result.
     ;stop
     ENDIF ELSE BEGIN
+      ;stop
       ;find the central point of current fault line
       xy3=(xy1+xy2)*.5d0
       IF N_ELEMENTS(flon) NE 0 THEN xy3[0]=flon

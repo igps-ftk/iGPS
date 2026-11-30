@@ -70,7 +70,7 @@ c     for sorting times
 c     <<VAR_DEC
 
       prog='s1_overlap_check'
-      write(*,'(3a)') '-> ',prog(1:nblen(prog)),' ...'
+      write(*,'(3a)') '|-> ',prog(1:nblen(prog)),' ...'
       ver='20200502'
 
       if (iargc().lt.2) then
@@ -115,7 +115,10 @@ c     optional input parameter (nfrm)
           call getarg(3,tmpstr)
           read(tmpstr,*) nfrm
       endif
-      write(*,'(a,1x,I2)') '[]number of overlapping frames for merging:',nfrm
+      write(*,'(a,1x,I2,a)') '[]number of frames for merging:',
+     .   nfrm,'.'
+c2345678901
+c      stop
 
 c     read input file
       call getlun(fid)
@@ -248,14 +251,22 @@ c     loop for each unique acquisiiton date
          enddo
          do j=1,np
             tmp_r8=abs(dyrs1(i)-dyrs1(j))*365.25d0
-            if (tmp_r8.lt.1.and.is_out(j).ne.1) then
+            if (tmp_r8.lt..1.and.is_out(j).ne.1) then
                nj=nj+1
                inds1(nj)=j
+            write(*,*) 'nj,tmp_r8:', nj,tmp_r8
             endif
          enddo
 c
-         if (nj.ne.nfrm) then
+         if (nj.lt.nfrm) then
             write(*,*) '[]WARNING: no enough scenes (',nj,') for '//
+     .           scene(1:nblen(scene))//'!'
+            do j=1,nj
+               is_out(inds1(j))=1
+            enddo
+            goto 905
+          elseif (nj.gt.nfrm) then
+            write(*,*) '[]WARNING: to many scenes (',nj,') for '//
      .           scene(1:nblen(scene))//'!'
             do j=1,nj
                is_out(inds1(j))=1

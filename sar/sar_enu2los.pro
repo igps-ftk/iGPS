@@ -12,10 +12,10 @@ FUNCTION SAR_ENU2LOS, enu, theta=theta, alpha=alpha
   
   dlos=enu[2]*COS(theta)-SIN(theta)*( enu[1]*COS(alpha-3*!dpi/2)+enu[0]*SIN(alpha-3*!dpi/2) )
   dlos2=(enu[1]*sin(alpha)-enu[0]*cos(alpha))*sin(theta)+enu[2]*cos(theta)
-  ;print,dlos,dlos2
+;  print,dlos,dlos2
 ;  print,'input:',dlos,dlos2,enu, alpha,theta,format='(a,f,3(1x,f16.12),2(1x,f))'
 ;  print,'result:',cos(theta),-SIN(theta), COS(alpha-3*!dpi/2),SIN(alpha-3*!dpi/2),-SIN(theta)*COS(alpha-3*!dpi/2),-SIN(theta)*COS(alpha-3*!dpi/2)
-  ;stop
+;  stop
   RETURN, dlos2
 END
 
@@ -45,7 +45,12 @@ PRO SAR_ENU2LOS
   
   enu_u=[0,0,1d0]
   enu_n=[0,1,0d0]
+  enu_n=[0,-1,0d0]
   enu_e=[1,0,0d0]
+  
+  print,'descending:', sar_enu2los(enu_n,theta=38*!dpi/180d0, alpha=193d0*!dpi/180d0)
+  return
+  
   
 ;  
 ;  ;dlos2=sar_enu2los(enu)
